@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { FiCamera, FiShare2, FiRepeat, FiArrowLeft } from "react-icons/fi";
+import { FiCamera, FiRepeat, FiArrowLeft } from "react-icons/fi";
+import { LuScreenShare } from "react-icons/lu";
 import { GiBoxingGlove, GiPunchBlast } from "react-icons/gi";
 import { IoTimerOutline } from "react-icons/io5";
 import { MdOutlineSportsKabaddi } from "react-icons/md";
@@ -75,7 +76,6 @@ export default function Home() {
   const lastPunchTime = useRef(0);
   const idRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const shareCanvasRef = useRef<HTMLCanvasElement>(null);
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const comboRef = useRef(0);
   const punchesRef = useRef(0);
@@ -302,95 +302,8 @@ export default function Home() {
     startGame();
   };
 
-  const shareResult = async () => {
-    const canvas = shareCanvasRef.current;
-    let blob: Blob | null = null;
-
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        canvas.width = 600;
-        canvas.height = 600;
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, 600);
-        bgGrad.addColorStop(0, "#141e30");
-        bgGrad.addColorStop(1, "#0f1729");
-        ctx.fillStyle = bgGrad;
-        ctx.beginPath();
-        ctx.roundRect(0, 0, 600, 600, 20);
-        ctx.fill();
-        ctx.strokeStyle = "#1e2d4a";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(1, 1, 598, 598, 20);
-        ctx.stroke();
-
-        ctx.fillStyle = "#1e2d4a";
-        ctx.beginPath();
-        ctx.arc(300, 170, 80, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#ffc107";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(300, 170, 82, 0, Math.PI * 2);
-        ctx.stroke();
-
-        {
-          const imgSrc = isCustomImage && selectedFace ? selectedFace : selectedImage;
-          try {
-            const img = await loadImage(imgSrc);
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(300, 170, 80, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(img, 220, 90, 160, 160);
-            ctx.restore();
-          } catch {
-            ctx.font = "70px Arial";
-            ctx.textAlign = "center";
-            ctx.fillStyle = "#fff";
-            ctx.fillText("👊", 300, 195);
-          }
-        }
-
-        ctx.fillStyle = "#ffc107";
-        ctx.font = "bold 140px Arial";
-        ctx.textAlign = "center";
-        ctx.shadowColor = "rgba(255, 193, 7, 0.4)";
-        ctx.shadowBlur = 30;
-        ctx.fillText(String(punches), 300, 380);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 22px Arial";
-        ctx.fillText("PUNCHES IN 60 SECONDS", 300, 420);
-        ctx.strokeStyle = "#1e2d4a";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(100, 460);
-        ctx.lineTo(500, 460);
-        ctx.stroke();
-        ctx.fillStyle = "#cccccc";
-        ctx.font = "16px Arial";
-        ctx.fillText(`Target: ${selectedName}`, 300, 490);
-        ctx.fillStyle = "#8899aa";
-        ctx.font = "14px Arial";
-        ctx.fillText("Punch Face", 300, 540);
-
-        blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
-      }
-    }
-
-    const text = `I landed ${punches} punches on "${selectedName}" in 60 seconds! 👊💥\nCan you beat my score?`;
-    if (blob && navigator.share && navigator.canShare?.({ files: [new File([blob], "punch-score.png", { type: "image/png" })] })) {
-      try {
-        await navigator.share({ title: "Punch Face Score", text, files: [new File([blob], "punch-score.png", { type: "image/png" })] });
-        return;
-      } catch { /* fall through */ }
-    }
-    if (navigator.share) {
-      try { await navigator.share({ title: "Punch Face Score", text }); return; } catch { /* fall through */ }
-    }
-    await navigator.clipboard.writeText(text);
-    alert("Score copied to clipboard!");
+  const shareResult = () => {
+    alert("Take a screenshot of this screen to share your score!");
   };
 
   // ━━━ SELECT SCREEN ━━━
@@ -637,8 +550,6 @@ export default function Home() {
   // ━━━ RESULT SCREEN ━━━
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center px-4 py-6 overflow-y-auto">
-      <canvas ref={shareCanvasRef} className="hidden" />
-
       <div className="relative z-10 text-center w-full max-w-xs">
         <h2 className="text-3xl md:text-5xl font-black mb-5 slide-up" style={{ color: "#ffc107", textShadow: "3px 3px 0 #e65100" }}>
           Time&apos;s Up!
@@ -668,7 +579,7 @@ export default function Home() {
             <FiRepeat className="text-lg" /> Play Again
           </button>
           <button onClick={shareResult} className="px-6 py-2.5 rounded-full text-sm font-bold text-white hover:scale-105 active:scale-95 cursor-pointer transition-transform flex items-center gap-2" style={{ background: "linear-gradient(135deg, #1da1f2, #0d8ecf)", boxShadow: "0 4px 15px rgba(29, 161, 242, 0.4)" }}>
-            <FiShare2 className="text-sm" /> Share Score
+            <LuScreenShare className="text-sm" /> Screenshot & Share
           </button>
           <button onClick={resetGame} className="px-5 py-1.5 rounded-full text-xs font-semibold text-gray-400 hover:text-white transition-colors border border-gray-700 hover:border-gray-500 cursor-pointer flex items-center gap-1.5">
             <FiArrowLeft className="text-xs" /> Change Face
@@ -681,12 +592,3 @@ export default function Home() {
   );
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
