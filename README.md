@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Punch Face
+
+A fun, fast-paced face-punching tapping game built with Next.js. Pick a face (or upload your own), then tap as many flying faces as you can in 60 seconds.
+
+## Features
+
+- **7 default faces** to punch — or upload any photo from your device
+- **60-second timed rounds** with combo multipliers for rapid taps
+- **Physics-based face bubbles** that arc across a boxing ring arena
+- **Hit effects** — screen shake, star particles, glove smash animations
+- **Combo system** — chain quick hits to build combos (5x, 10x, UNSTOPPABLE!)
+- **Share your score** — share results as an image or copy to clipboard
+- **Mobile-friendly** — works with both tap and click
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to play.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js** (App Router)
+- **React** with hooks and refs for game loop
+- **Tailwind CSS** for styling
+- **react-icons** for UI icons
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+punch-face/
+├── public/
+│   ├── images/          # Default face images
+│   └── favicon.svg      # Boxing glove favicon
+├── src/app/
+│   ├── page.tsx         # Game logic and UI
+│   ├── layout.tsx       # Root layout and metadata
+│   └── globals.css      # Styles and animations
+└── package.json
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+```
 
-## Deploy on Vercel
+Deploy to Vercel, Netlify, or any platform that supports Next.js.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+*Parody game for fun. No real people are harmed.*
